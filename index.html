@@ -188,13 +188,13 @@ const DRINK_SUBS=[
 {ar:"قسم المياه",items:[["نص ريال"],["واحد ريال"]]}];
 function drinkName(sub,item){return item==="عصير ربيع"?"عصير ربيع":sub.ar.replace("قسم ","")+" — "+item;}
 const DRINK_FINAL_ITEMS=[];DRINK_SUBS.forEach(sub=>sub.items.forEach(it=>{const n=drinkName(sub,it[0]);if(!ITEMS.includes(n)&&!DRINK_FINAL_ITEMS.includes(n))DRINK_FINAL_ITEMS.push(n);}));
-const FINAL_ITEMS=ITEMS.concat(DRINK_FINAL_ITEMS,["الدجاج"]);
+const FINAL_ITEMS=ITEMS.concat(DRINK_FINAL_ITEMS,["دجاج العمال"]);
 function entryName(e){return typeof e.item==="number"?ITEMS[e.item]:e.item;}
 let activeSection=-1;const cart={};
 function today(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
 function fmtDate(){return new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' ('+today()+')';}
 function cartKey(si,i){return si+':'+i;}
-function selected(){return Object.entries(cart).filter(([k,c])=>c>0).map(([k,c])=>{const p=k.indexOf(':');const si=Number(k.slice(0,p));const raw=k.slice(p+1);return{section:si,item:/^\d+$/.test(raw)?Number(raw):raw,qty:c};}).sort((a,b)=>a.section-b.section||String(entryName(a)).localeCompare(String(entryName(b)),'ar'));}
+function selected(){const base=Object.entries(cart).filter(([k])=>!k.startsWith(SECTIONS.findIndex(x=>x.workers)+':')).filter(([k,c])=>c>0).map(([k,c])=>{const p=k.indexOf(':');const si=Number(k.slice(0,p));const raw=k.slice(p+1);return{section:si,item:/^\d+$/.test(raw)?Number(raw):raw,qty:c};}).sort((a,b)=>a.section-b.section||String(entryName(a)).localeCompare(String(entryName(b)),'ar'));const wi=SECTIONS.findIndex(x=>x.workers),wc=(typeof workerDayCount==='function')?workerDayCount(today()):0;if(activeSection===wi&&wc>0)base.push({section:wi,item:'دجاج العمال',qty:wc});return base;}
 function arabicReport(){
   const sel=selected();let L=['تقرير سحب الثلاجة اليومي','اليوم: '+fmtDate()];
   let units=0, kinds=new Set();
@@ -242,13 +242,19 @@ function render(){
 }
 
 function renderWorkers(grid){
-  const name='الدجاج',key=cartKey(activeSection,name),c=cart[key]||0;
-  const d=document.createElement('div');d.className='item'+(c>0?' sel':'');d.style.gridColumn='1/-1';d.style.textAlign='center';
-  d.innerHTML='<div class="name" style="font-size:22px">الدجاج <span class="selbadge">مختار \u2713 '+c+'</span></div><div class="trans"><b>EN:</b> Chicken<br><b>\u0939\u093f\u0902\u0926\u0940:</b> \u091a\u093f\u0915\u0928</div><div class="qty" style="justify-content:center;gap:18px"><button type="button" class="plus" style="width:52px;height:52px;font-size:28px">+</button><span class="count" style="font-size:30px;min-width:44px">'+c+'</span><button type="button" class="minus" style="width:52px;height:52px;font-size:28px">\u2212</button></div><div class="hint">اختار العدد بس، وبعدين دوس إرسال واتساب</div>';
-  d.onclick=()=>{cart[key]=(cart[key]||0)+1;render();};
-  d.querySelector('.plus').onclick=e=>{e.stopPropagation();cart[key]=(cart[key]||0)+1;render();};
-  d.querySelector('.minus').onclick=e=>{e.stopPropagation();cart[key]=Math.max(0,(cart[key]||0)-1);render();};
-  grid.appendChild(d);
+  const now=new Date(),prefix=monthPrefixSafe(),days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const head=document.createElement('div');head.className='item';head.style.gridColumn='1/-1';head.style.textAlign='center';
+  head.innerHTML='<div class="name" style="font-size:22px">دجاج العمال</div><div class="hint">كل يوم بعدّاد + / − من يوم 1 لآخر الشهر، وبيتحفظ تلقائيًا. زرار إرسال واتساب بيبعت عدد النهارده.</div>';
+  grid.appendChild(head);
+  for(let d=1;d<=days;d++){
+    const ds=prefix+String(d).padStart(2,'0'),v=workerDayCount(ds),isToday=ds===today();
+    const row=document.createElement('div');row.className='dayrow';row.style.gridColumn='1/-1';
+    row.innerHTML='<div class="daylabel">يوم '+d+(isToday?' (النهارده)':'')+'<br><small>'+ds+'</small></div><div class="counter"><button type="button" class="plus" aria-label="زيادة" onclick="changeWorkerDay(\''+ds+'\',1)">+</button><div class="circle">'+v+'</div><button type="button" class="minus" aria-label="نقص" onclick="changeWorkerDay(\''+ds+'\',-1)">\u2212</button></div>';
+    grid.appendChild(row);
+  }
+  const t=document.createElement('div');t.className='monthtotal';t.style.gridColumn='1/-1';
+  t.innerHTML='إجمالي دجاج العمال خلال الشهر: '+workersMonthTotal()+'<br><small>الإجمالي ده بيظهر في الجرد النهائي باسم «دجاج العمال»</small>';
+  grid.appendChild(t);
 }
 function renderDrinks(grid){
   DRINK_SUBS.forEach(sub=>{
@@ -275,8 +281,18 @@ function renderDrinks(grid){
 function monthPrefixSafe(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-';}
 const LOG_KEY='abuAdamWarehouseWithdrawalsV1';
 function loadLog(){try{return JSON.parse(localStorage.getItem(LOG_KEY)||'[]');}catch(e){return[];}}
+const WORKERS_KEY='abuAdamWorkersChickenV1';
+function loadWorkers(){try{return JSON.parse(localStorage.getItem(WORKERS_KEY)||'{}');}catch(e){return{};}}
+function storeWorkers(all){try{localStorage.setItem(WORKERS_KEY,JSON.stringify(all));return loadWorkers();}catch(e){return null;}}
+function workerDayCount(ds){return Math.max(0,Number(loadWorkers()[ds]||0));}
+function workersMonthTotal(){const prefix=monthPrefixSafe();return Object.entries(loadWorkers()).filter(([ds])=>String(ds).startsWith(prefix)).reduce((a,[,v])=>a+Math.max(0,Number(v||0)),0);}
+function changeWorkerDay(ds,delta){const all=loadWorkers();all[ds]=Math.max(0,Number(all[ds]||0)+delta);storeWorkers(all);render();}
 function logWithdrawal(){
-  const sel=selected();if(!sel.length)return false;
+  const allSel=selected();if(!allSel.length)return false;
+  const wi=SECTIONS.findIndex(x=>x.workers);
+  const sel=allSel.filter(e=>e.section!==wi);
+  if(allSel.some(e=>e.section===wi)&&workerDayCount(today())<=0)return false;
+  if(!sel.length)return true;
   const log=loadLog(),before=log.length,batch=Date.now()+'-'+Math.floor(Math.random()*1e9);
   sel.forEach(e=>log.push({date:today(),section:e.section,item:entryName(e),qty:e.qty,ts:Date.now(),batch:batch}));
   try{localStorage.setItem(LOG_KEY,JSON.stringify(log));}catch(e){return false;}
@@ -285,6 +301,7 @@ function logWithdrawal(){
 }
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';}
 function lastRecordInfo(){
+  try{const ls=JSON.parse(localStorage.getItem('abuAdamLastSendV1')||'null');if(ls&&ls.ts)return 'آخر تسجيل على هذا الجهاز: '+new Date(ls.ts).toLocaleString('ar-EG')+' — '+String(ls.text||'').split('\n').filter(x=>x.startsWith('القسم:')||x.startsWith('- ')||x.startsWith('الإجمالي:')).join(' | ');}catch(e){}
   const log=loadLog();
   if(!log.length)return 'آخر تسجيل: لا يوجد تسجيل على هذا الجهاز بعد';
   const lastTs=Math.max(...log.map(r=>Number(r.ts||0)));
@@ -389,7 +406,7 @@ function itemSummaryHtml(title,rows){
 function showMonthlySection(si){
   document.getElementById('monthlySections').classList.add('hidden');
   const now=new Date(),prefix=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-';
-  const rows=loadLog().filter(r=>r.section===si&&String(r.date).startsWith(prefix));
+  const rows=SECTIONS[si].workers?Object.entries(loadWorkers()).filter(([ds,v])=>String(ds).startsWith(prefix)&&Number(v)>0).map(([ds,v])=>({date:ds,section:si,item:'دجاج العمال',qty:Number(v)})):loadLog().filter(r=>r.section===si&&String(r.date).startsWith(prefix));
   let html='<button type="button" class="backbtn" onclick="openMonthly()">⬅ رجوع لأقسام التقرير الشهري</button><h2>'+SECTIONS[si].ar+' — مسحوبات '+monthName()+' من يوم 1 إلى يوم 31</h2>',monthUnits=0,monthKinds=new Set();
   for(let d=1;d<=31;d++){
     const ds=prefix+String(d).padStart(2,'0'),dayRows=rows.filter(r=>r.date===ds);
@@ -511,8 +528,10 @@ function finalInventoryData(rows){
   const totals={};FINAL_ITEMS.forEach(item=>totals[item]=0);
   (rows||loadLog()).forEach(r=>{
     const d=Number(String(r.date).slice(8,10));
-    if(String(r.date).startsWith(prefix)&&d>=1&&d<=31&&Object.prototype.hasOwnProperty.call(totals,r.item))totals[r.item]+=Number(r.qty||0);
+    const name=(r.item==='الدجاج')?'دجاج العمال':r.item;
+    if(String(r.date).startsWith(prefix)&&d>=1&&d<=31&&Object.prototype.hasOwnProperty.call(totals,name))totals[name]+=Number(r.qty||0);
   });
+  totals['دجاج العمال']+=workersMonthTotal();
   const entries=FINAL_ITEMS.map(item=>[item,totals[item]]);
   const grand=entries.reduce((a,e)=>a+e[1],0);
   const kinds=entries.filter(e=>e[1]>0).length;
@@ -555,7 +574,7 @@ document.getElementById('sendBtn').addEventListener('click',function(e){
   if(!selected().length){alert('اختار صنف واحد على الأقل');return;}
   const url='https://api.whatsapp.com/send?phone=966535244945&text='+encodeURIComponent(arabicReport());
   if(!logWithdrawal()){alert('المسحوبات ما اتسجلتش على الجهاز ده، فما بعتش التقرير. افتح الصفحة من متصفح الجهاز نفسه (مش من جوه واتساب) وحاول تاني.');return;}
-  sending=true;
+  sending=true;try{localStorage.setItem('abuAdamLastSendV1',JSON.stringify({ts:Date.now(),text:arabicReport()}));}catch(e){}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   showToast('اتسجل السحب في تقرير اليوم ✓ — جارٍ فتح واتساب…');
   Object.keys(cart).forEach(k=>delete cart[k]);

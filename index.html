@@ -123,6 +123,17 @@ body{padding-bottom:104px!important}
 @media(max-width:520px){.stickybar .wa{height:68px!important;min-height:68px!important}}
 @media(max-width:380px){.stickybar .wa{height:64px!important;min-height:64px!important}}
 .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:200;background:#b6ff3c;color:#102000;font-weight:900;font-size:19px;padding:16px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;text-align:center;max-width:92vw}.version{text-align:center;color:#cfe8d8;font-size:13px;margin:26px 0 8px}.lastrec{background:rgba(182,255,60,.14);border:2px solid #b6ff3c;border-radius:16px;padding:14px;margin:12px auto;max-width:760px;font-size:17px;font-weight:800;text-align:center}
+
+/* Three items per row, larger counters (Abu Adam 2027-01-01) */
+.grid,.drinkgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.item{padding:10px 8px!important}
+.name{font-size:15px!important;min-height:42px!important}
+.trans{font-size:12px!important}
+.qty{gap:6px!important;margin-top:8px!important}
+.plus,.minus{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;font-size:24px!important;line-height:1!important;touch-action:manipulation}
+.count{font-size:20px!important;min-width:26px!important}
+@media(min-width:900px){.grid,.drinkgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:340px){.plus,.minus{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}}
 </style></head><body><div class="wrap">
 <h1>مسحوبات المستودع</h1>
 <div class="datebox" id="dateDisplay"></div>
@@ -167,7 +178,7 @@ body{padding-bottom:104px!important}
 </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="version">آخر تحديث للصفحة: 1 يناير 2027 — نسخة التسجيل المؤكد</div>
+<div class="version">آخر تحديث للصفحة: 1 يناير 2027 — نسخة التسجيل المؤكد — 3 أصناف في الصف</div>
 <div class="stickybar"><a class="wa" id="sendBtn" href="https://api.whatsapp.com/send?phone=966535244945" target="_blank" rel="noopener" aria-label="إرسال التقرير واتساب لجوال المكتب" title="إرسال عن طريق الواتساب لجوال المكتب">💬 إرسال واتساب</a></div>
 <script>
 const ITEMS=["أرز بالكيلو", "دجاج شواية", "دجاج فحم", "دجاج مضغوط", "دجاج مندي", "دجاج برياني", "دجاج مقلوبة", "دجاج بروست", "شاورما", "صدور", "بطاطس", "ملوخية", "خضار مشكل", "ماجي مكعبات اونو", "زيت ازازه", "حليب", "جبن شرائح", "جبن موزريلا", "جبن سائل", "لحم بلوك", "بيض فقيه", "مايونيز علبه", "مايونيز شفرات", "كاتشب جالون", "كاتشب شفرات", "ماجي ابيض", "تورتيلا", "بهارات برياني", "حمص شتورة - هااام", "فاصوليا حمرا", "طماطم مقشور", "ذره", "حمص حب", "معجون طماطم", "لبنه", "صلصله فلفليه حلو", "عسل", "جبن شيدر سائل", "زيتون اخضر", "زيتون اسود", "خردل", "صوص صويا معتدلة ازازة كبيرة", "مكرونة فوتشيني", "مكرونه ايطالي", "مكرونه قلم", "زيت تنك الشيف", "زيت زيتون صفيحة صغيرة", "سمنة شوكة ومعلقة", "طحينه", "زبيب مجفف", "مكرونة سباكيتي", "كريمة طبخ", "عصير ربيع", "صحن مقسم عربي", "بيتزا فلين صغير 20*20 سم", "برجر فلين كبير", "برجر فلين صغير", "زبدة", "ارز مصري", "خل", "جريش بالكيلو"];

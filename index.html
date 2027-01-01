@@ -133,7 +133,7 @@ body{padding-bottom:104px!important}
 <div id="adminView" class="hidden">
 <button type="button" class="backbtn" onclick="closeAdmin()">⬅ رجوع لصفحة السحب</button>
 <h1>الإدارة</h1>
-<div class="adminmenu"><button type="button" class="admin-monthly" onclick="openMonthly()"><span>📅</span>قسم التقرير الشهري</button><button type="button" class="admin-inventory" onclick="openChickenInventory()"><span>🐔</span>جرد الدجاج</button><button type="button" class="admin-final" onclick="openFinalInventory()"><span>📋</span>الجرد النهائي</button></div>
+<p class="hint">المسحوبات بتتسجل على نفس الجهاز ونفس المتصفح ونفس الرابط اللي اتبعت منه. لو فتحت الإدارة من موبايل تاني أو متصفح تاني أو رابط قديم، مش هتلاقيها هنا.</p><div class="adminmenu"><button type="button" class="admin-monthly" onclick="openMonthly()"><span>📅</span>قسم التقرير الشهري</button><button type="button" class="admin-inventory" onclick="openChickenInventory()"><span>🐔</span>جرد الدجاج</button><button type="button" class="admin-final" onclick="openFinalInventory()"><span>📋</span>الجرد النهائي</button></div>
 </div>
 <div id="monthlyView" class="hidden">
 <button type="button" class="backbtn" onclick="showAdmin()">⬅ رجوع للإدارة</button>
@@ -175,7 +175,8 @@ const SECTIONS=[
 {ar:"قسم البيتزا",en:"Pizza Section",hi:"पिज़्ज़ा विभाग"},
 {ar:"قسم الفحم والمشويات",en:"Charcoal & Grills Section",hi:"चारकोल और ग्रिल विभाग"},
 {ar:"قسم الأرز والدجاج",en:"Rice & Chicken Section",hi:"चावल और चिकन विभाग"},
-{ar:"قسم المشروبات",drinks:true}];
+{ar:"قسم المشروبات",drinks:true},
+{ar:"قسم دجاج العمال",en:"Workers' Chicken Section",hi:"कर्मचारियों का चिकन विभाग",workers:true}];
 const DRINK_SUBS=[
 {ar:"قسم العلب",items:[["بيبسي"],["سفن"],["ديو"],["حمضيات"],["ديو دايت"],["بيبسي دايت"],["حمضيات دايت"],["سفن دايت"]]},
 {ar:"قسم اللتر",items:[["بيبسي"],["سفن"],["ديو"],["حمضيات"]]},
@@ -184,7 +185,7 @@ const DRINK_SUBS=[
 {ar:"قسم المياه",items:[["نص ريال"],["واحد ريال"]]}];
 function drinkName(sub,item){return item==="عصير ربيع"?"عصير ربيع":sub.ar.replace("قسم ","")+" — "+item;}
 const DRINK_FINAL_ITEMS=[];DRINK_SUBS.forEach(sub=>sub.items.forEach(it=>{const n=drinkName(sub,it[0]);if(!ITEMS.includes(n)&&!DRINK_FINAL_ITEMS.includes(n))DRINK_FINAL_ITEMS.push(n);}));
-const FINAL_ITEMS=ITEMS.concat(DRINK_FINAL_ITEMS);
+const FINAL_ITEMS=ITEMS.concat(DRINK_FINAL_ITEMS,["الدجاج"]);
 function entryName(e){return typeof e.item==="number"?ITEMS[e.item]:e.item;}
 let activeSection=-1;const cart={};
 function today(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
@@ -224,7 +225,7 @@ function render(){
   });
   const rb=document.createElement('button');rb.type='button';rb.className='secbtn sec-color-remaining';rb.innerHTML='قسم الدجاج المتبقي<small>Remaining Chicken Section / बचा हुआ चिकन विभाग</small>';rb.onclick=openRemaining;box.appendChild(rb);
   const grid=document.getElementById('grid');grid.innerHTML='';
-  if(activeSection<0){grid.innerHTML='<div class="item" style="grid-column:1/-1;text-align:center">اختر القسم وأدخل كلمة السر</div>';}else if(SECTIONS[activeSection].drinks){renderDrinks(grid);}
+  if(activeSection<0){grid.innerHTML='<div class="item" style="grid-column:1/-1;text-align:center">اختر القسم وأدخل كلمة السر</div>';}else if(SECTIONS[activeSection].drinks){renderDrinks(grid);}else if(SECTIONS[activeSection].workers){renderWorkers(grid);}
   else ITEMS.forEach((name,i)=>{
     const c=cart[cartKey(activeSection,i)]||0;
     const d=document.createElement('div');d.className='item'+(c>0?' sel':'');
@@ -237,6 +238,15 @@ function render(){
   updateSendLink();
 }
 
+function renderWorkers(grid){
+  const name='الدجاج',key=cartKey(activeSection,name),c=cart[key]||0;
+  const d=document.createElement('div');d.className='item'+(c>0?' sel':'');d.style.gridColumn='1/-1';d.style.textAlign='center';
+  d.innerHTML='<div class="name" style="font-size:22px">الدجاج <span class="selbadge">مختار \u2713 '+c+'</span></div><div class="trans"><b>EN:</b> Chicken<br><b>\u0939\u093f\u0902\u0926\u0940:</b> \u091a\u093f\u0915\u0928</div><div class="qty" style="justify-content:center;gap:18px"><button type="button" class="plus" style="width:52px;height:52px;font-size:28px">+</button><span class="count" style="font-size:30px;min-width:44px">'+c+'</span><button type="button" class="minus" style="width:52px;height:52px;font-size:28px">\u2212</button></div><div class="hint">اختار العدد بس، وبعدين دوس إرسال واتساب</div>';
+  d.onclick=()=>{cart[key]=(cart[key]||0)+1;render();};
+  d.querySelector('.plus').onclick=e=>{e.stopPropagation();cart[key]=(cart[key]||0)+1;render();};
+  d.querySelector('.minus').onclick=e=>{e.stopPropagation();cart[key]=Math.max(0,(cart[key]||0)-1);render();};
+  grid.appendChild(d);
+}
 function renderDrinks(grid){
   DRINK_SUBS.forEach(sub=>{
     const h=document.createElement('h2');h.className='drinksub';h.textContent=sub.ar;grid.appendChild(h);
@@ -263,15 +273,18 @@ function monthPrefixSafe(){const n=new Date();return n.getFullYear()+'-'+String(
 const LOG_KEY='abuAdamWarehouseWithdrawalsV1';
 function loadLog(){try{return JSON.parse(localStorage.getItem(LOG_KEY)||'[]');}catch(e){return[];}}
 function logWithdrawal(){
-  const sel=selected();if(!sel.length)return;
-  const log=loadLog();
-  sel.forEach(e=>log.push({date:today(),section:e.section,item:entryName(e),qty:e.qty,ts:Date.now()}));
-  try{localStorage.setItem(LOG_KEY,JSON.stringify(log));}catch(e){}
+  const sel=selected();if(!sel.length)return false;
+  const log=loadLog(),before=log.length,batch=Date.now()+'-'+Math.floor(Math.random()*1e9);
+  sel.forEach(e=>log.push({date:today(),section:e.section,item:entryName(e),qty:e.qty,ts:Date.now(),batch:batch}));
+  try{localStorage.setItem(LOG_KEY,JSON.stringify(log));}catch(e){return false;}
+  const check=loadLog();
+  return check.length===before+sel.length&&check.some(r=>r.batch===batch);
 }
 function monthName(){return new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'});}
 
 const SECTION_HASHES=['25f0d9bd686d3b5c80d5ab7119f9a9dcedccb13195042e3b632278029a0343f6', 'cb13a682103baec1b1affdebf7d8cfd3dc06bd6dd7b31bc9dd57817b5d3998ce', '18553eb5a3abbde77e2ff4e9e127f574c74d2fee772149532666e20c09ac611f', 'e7042ac7d09c7bc41c8cfa5749e41858f6980643bc0db1a83cc793d3e24d3f77', 'fd5f56b40a79a385708428e7b32ab996a681080a166a2206e750eb4819186145', '41af939cc44af25df692f459f3e2591a4676cdb3ef73b4fd6fa6c60964dc2d50'];
 async function ensureSectionUnlocked(si){
+  if(!SECTION_HASHES[si])return true;
   const key='sectionUnlocked'+si;
   if(sessionStorage.getItem(key)==='1')return true;
   const pass=prompt('أدخل كلمة سر '+SECTIONS[si].ar);
@@ -507,7 +520,7 @@ function openFinalInventory(){
   const data=finalInventoryData();
   let html='<div class="summarycard"><h3>الجرد النهائي — كل الأصناف وعددها المسحوب خلال الشهر</h3><ul>';
   data.entries.forEach(([item,qty])=>{html+='<li>'+escHtml(item)+': '+qty+'</li>';});
-  html+='</ul><div class="monthtotal">الإجمالي النهائي: '+data.grand+' وحدة<br>عدد الأصناف المسحوبة: '+data.kinds+' من '+ITEMS.length+' صنف</div></div>';
+  html+='</ul><div class="monthtotal">الإجمالي النهائي: '+data.grand+' وحدة<br>عدد الأصناف المسحوبة: '+data.kinds+' من '+FINAL_ITEMS.length+' صنف</div></div>';
   document.getElementById('finalInventoryContent').innerHTML=html;
   document.getElementById('finalWa').href='https://api.whatsapp.com/send?phone=966535244945&text='+encodeURIComponent(finalInventoryReport());
   window.scrollTo(0,0);
@@ -518,7 +531,12 @@ async function copyFinalInventory(){
   catch(e){prompt('انسخ الجرد النهائي:',text);}
 }
 function closeChickenInventory(){document.getElementById('chickenInventoryView').classList.add('hidden');document.getElementById('mainView').classList.remove('hidden');document.querySelector('.stickybar').classList.remove('hidden');window.scrollTo(0,0);}
-document.getElementById('sendBtn').addEventListener('click',function(e){if(!selected().length){e.preventDefault();alert('اختار صنف واحد على الأقل');return;}logWithdrawal();});
+document.getElementById('sendBtn').addEventListener('click',function(e){
+  if(!selected().length){e.preventDefault();alert('اختار صنف واحد على الأقل');return;}
+  if(!logWithdrawal()){e.preventDefault();alert('المسحوبات ما اتسجلتش على الجهاز ده، فما بعتش التقرير. افتح الصفحة من متصفح الجهاز نفسه (مش من جوه واتساب) وحاول تاني.');return;}
+  Object.keys(cart).forEach(k=>delete cart[k]);
+  setTimeout(render,1000);
+});
 render();setInterval(render,60000);
 </script></body></html>
 <!-- auto-publish verified 2027-01-01 -->

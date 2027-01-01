@@ -51,7 +51,7 @@
 .adminbtn .aicon{font-size:24px;line-height:1}
 .adminmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px;margin:18px auto}
 .adminmenu button{height:96px;border-radius:24px;font-size:20px;border:2px solid rgba(255,255,255,.38);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.admin-monthly{background:#a9bfd0;color:#1d2d3a}.admin-inventory{background:#cdbb96;color:#332a18}.admin-final{background:#a8bfae;color:#16241a;grid-column:1/-1}.finalactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.finalactions a,.finalactions button{display:block;text-align:center;text-decoration:none;border-radius:999px;font-weight:900;padding:15px 12px;font-size:17px}.finalwa{background:#25d366;color:#052b16}.finalcopy{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.3)}
+.admin-monthly{background:#a9bfd0;color:#1d2d3a}.admin-inventory{background:#cdbb96;color:#332a18}.admin-final{background:#a8bfae;color:#16241a;grid-column:1/-1}.admin-year{background:#93a9c4;color:#16202e;grid-column:1/-1}.yeargrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px;margin:16px auto}.yearcard{background:rgba(255,255,255,.07);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:22px;padding:16px 10px;font-size:17px;line-height:1.7;cursor:pointer}.yearcard b{font-size:20px}.yearcard.current{border-color:#b6ff3c;box-shadow:0 0 0 2px rgba(182,255,60,.35)}.yearcard .diff{font-size:14px;opacity:.9}.curtag{background:#b6ff3c;color:#16241a;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:900}.finalactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.finalactions a,.finalactions button{display:block;text-align:center;text-decoration:none;border-radius:999px;font-weight:900;padding:15px 12px;font-size:17px}.finalwa{background:#25d366;color:#052b16}.finalcopy{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.3)}
 @media(max-width:520px){.adminbtn{width:68px;height:68px;font-size:14px}h1{padding:0 74px}.adminmenu button{font-size:17px;height:88px}}
 
 /* Section icons: same green glass background as item cards, white text */
@@ -145,7 +145,7 @@ body{padding-bottom:104px!important}
 <div id="adminView" class="hidden">
 <button type="button" class="backbtn" onclick="closeAdmin()">⬅ رجوع لصفحة السحب</button>
 <h1>الإدارة</h1>
-<div class="lastrec" id="lastRecord">آخر تسجيل: جارٍ التحقق…</div><p class="hint">المسحوبات بتتسجل على نفس الجهاز ونفس المتصفح ونفس الرابط اللي اتبعت منه. لو فتحت الإدارة من موبايل تاني أو متصفح تاني أو رابط قديم، مش هتلاقيها هنا.</p><div class="adminmenu"><button type="button" class="admin-monthly" onclick="openMonthly()"><span>📅</span>قسم التقرير الشهري</button><button type="button" class="admin-inventory" onclick="openChickenInventory()"><span>🐔</span>جرد الدجاج</button><button type="button" class="admin-final" onclick="openFinalInventory()"><span>📋</span>الجرد النهائي</button></div>
+<div class="lastrec" id="lastRecord">آخر تسجيل: جارٍ التحقق…</div><p class="hint">المسحوبات بتتسجل على نفس الجهاز ونفس المتصفح ونفس الرابط اللي اتبعت منه. لو فتحت الإدارة من موبايل تاني أو متصفح تاني أو رابط قديم، مش هتلاقيها هنا.</p><div class="adminmenu"><button type="button" class="admin-monthly" onclick="openMonthly()"><span>📅</span>قسم التقرير الشهري</button><button type="button" class="admin-inventory" onclick="openChickenInventory()"><span>🐔</span>جرد الدجاج</button><button type="button" class="admin-final" onclick="openFinalInventory()"><span>📋</span>الجرد النهائي</button><button type="button" class="admin-year" onclick="openYearInventory()"><span>📅</span>جرد السنة 2027 — حساب الشهور</button></div>
 </div>
 <div id="monthlyView" class="hidden">
 <button type="button" class="backbtn" onclick="showAdmin()">⬅ رجوع للإدارة</button>
@@ -176,9 +176,17 @@ body{padding-bottom:104px!important}
 <div id="finalInventoryContent"></div>
 <div class="finalactions"><a class="finalwa" id="finalWa" href="https://api.whatsapp.com/send?phone=966535244945" target="_blank" rel="noopener">إرسال الجرد النهائي واتساب لجوال المكتب</a><button type="button" class="finalcopy" onclick="copyFinalInventory()">نسخ الجرد النهائي</button></div>
 </div>
+<div id="yearView" class="hidden">
+<button type="button" class="backbtn" onclick="showAdmin()">⬅ رجوع للإدارة</button>
+<h1>📅 جرد السنة 2027 — حساب الشهور</h1>
+<div class="datebox">الجرد النهائي بتاع كل شهر بيتنقل هنا تلقائيًا وبيتخزن، عشان تقارن الشهور ببعضها</div>
+<p class="hint">الجرد متخزن على نفس الجهاز والمتصفح ده لحد ما نعمل التسجيل المركزي.</p>
+<div id="yearGrid"></div>
+<div id="yearDetail"></div>
+</div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="version">آخر تحديث للصفحة: 1 يناير 2027 — نسخة التسجيل المؤكد — 3 أصناف في الصف — الأسماء بالعربي دائمًا</div>
+<div class="version">آخر تحديث للصفحة: 1 يناير 2027 — نسخة التسجيل المؤكد — 3 أصناف في الصف — الأسماء بالعربي دائمًا — جرد السنة 2027</div>
 <div class="stickybar"><a class="wa" id="sendBtn" href="https://api.whatsapp.com/send?phone=966535244945" target="_blank" rel="noopener" aria-label="إرسال التقرير واتساب لجوال المكتب" title="إرسال عن طريق الواتساب لجوال المكتب">💬 إرسال واتساب</a></div>
 <script>
 const ITEMS=["أرز بالكيلو", "دجاج شواية", "دجاج فحم", "دجاج مضغوط", "دجاج مندي", "دجاج برياني", "دجاج مقلوبة", "دجاج بروست", "شاورما", "صدور", "بطاطس", "ملوخية", "خضار مشكل", "ماجي مكعبات اونو", "زيت ازازه", "حليب", "جبن شرائح", "جبن موزريلا", "جبن سائل", "لحم بلوك", "بيض فقيه", "مايونيز علبه", "مايونيز شفرات", "كاتشب جالون", "كاتشب شفرات", "ماجي ابيض", "تورتيلا", "بهارات برياني", "حمص شتورة - هااام", "فاصوليا حمرا", "طماطم مقشور", "ذره", "حمص حب", "معجون طماطم", "لبنه", "صلصله فلفليه حلو", "عسل", "جبن شيدر سائل", "زيتون اخضر", "زيتون اسود", "خردل", "صوص صويا معتدلة ازازة كبيرة", "مكرونة فوتشيني", "مكرونه ايطالي", "مكرونه قلم", "زيت تنك الشيف", "زيت زيتون صفيحة صغيرة", "سمنة شوكة ومعلقة", "طحينه", "زبيب مجفف", "مكرونة سباكيتي", "كريمة طبخ", "عصير ربيع", "صحن مقسم عربي", "بيتزا فلين صغير 20*20 سم", "برجر فلين كبير", "برجر فلين صغير", "زبدة", "ارز مصري", "خل", "جريش بالكيلو"];
@@ -296,8 +304,9 @@ const WORKERS_KEY='abuAdamWorkersChickenV1';
 function loadWorkers(){try{return JSON.parse(localStorage.getItem(WORKERS_KEY)||'{}');}catch(e){return{};}}
 function storeWorkers(all){try{localStorage.setItem(WORKERS_KEY,JSON.stringify(all));return loadWorkers();}catch(e){return null;}}
 function workerDayCount(ds){return Math.max(0,Number(loadWorkers()[ds]||0));}
-function workersMonthTotal(){const prefix=monthPrefixSafe();return Object.entries(loadWorkers()).filter(([ds])=>String(ds).startsWith(prefix)).reduce((a,[,v])=>a+Math.max(0,Number(v||0)),0);}
-function changeWorkerDay(ds,delta){const all=loadWorkers();all[ds]=Math.max(0,Number(all[ds]||0)+delta);storeWorkers(all);render();}
+function workersMonthTotalFor(prefix){return Object.entries(loadWorkers()).filter(([ds])=>String(ds).startsWith(prefix)).reduce((a,[,v])=>a+Math.max(0,Number(v||0)),0);}
+function workersMonthTotal(){return workersMonthTotalFor(monthPrefixSafe());}
+function changeWorkerDay(ds,delta){const all=loadWorkers();all[ds]=Math.max(0,Number(all[ds]||0)+delta);storeWorkers(all);if(typeof snapshotMonth==='function')snapshotMonth(String(ds).slice(0,7)+'-');render();}
 function logWithdrawal(){
   const allSel=selected();if(!allSel.length)return false;
   const wi=SECTIONS.findIndex(x=>x.workers);
@@ -308,7 +317,9 @@ function logWithdrawal(){
   sel.forEach(e=>log.push({date:today(),section:e.section,item:entryName(e),qty:e.qty,ts:Date.now(),batch:batch}));
   try{localStorage.setItem(LOG_KEY,JSON.stringify(log));}catch(e){return false;}
   const check=loadLog();
-  return check.length===before+sel.length&&check.some(r=>r.batch===batch);
+  const ok=check.length===before+sel.length&&check.some(r=>r.batch===batch);
+  if(ok&&typeof snapshotMonth==='function')snapshotMonth(monthPrefixSafe());
+  return ok;
 }
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';}
 function lastRecordInfo(){
@@ -365,10 +376,11 @@ function showAdmin(){
   document.getElementById('monthlyView').classList.add('hidden');
   document.getElementById('remainingView').classList.add('hidden');
   document.getElementById('chickenInventoryView').classList.add('hidden');
-  document.getElementById('finalInventoryView').classList.add('hidden');
+  document.getElementById('finalInventoryView').classList.add('hidden');var yv=document.getElementById('yearView');if(yv)yv.classList.add('hidden');
   document.querySelector('.stickybar').classList.add('hidden');
   document.getElementById('adminView').classList.remove('hidden');
   refreshLastRecord();
+  if(typeof snapshotAllMonths==='function')snapshotAllMonths();
   window.scrollTo(0,0);
 }
 function closeAdmin(){
@@ -382,7 +394,7 @@ function openMonthly(){
   document.getElementById('adminView').classList.add('hidden');
   document.getElementById('mainView').classList.add('hidden');
   document.querySelector('.stickybar').classList.add('hidden');
-  document.getElementById('finalInventoryView').classList.add('hidden');
+  document.getElementById('finalInventoryView').classList.add('hidden');var yv=document.getElementById('yearView');if(yv)yv.classList.add('hidden');
   document.getElementById('monthlyView').classList.remove('hidden');
   document.getElementById('monthTitle').textContent='📅 '+monthName()+' — من يوم 1 إلى يوم 31';
   document.getElementById('monthlyDetail').innerHTML='';
@@ -450,9 +462,9 @@ function openRemaining(){
   document.getElementById('mainView').classList.add('hidden');
   document.getElementById('monthlyView').classList.add('hidden');
   document.getElementById('chickenInventoryView').classList.add('hidden');
-  document.getElementById('finalInventoryView').classList.add('hidden');
+  document.getElementById('finalInventoryView').classList.add('hidden');var yv=document.getElementById('yearView');if(yv)yv.classList.add('hidden');
   document.querySelector('.stickybar').classList.add('hidden');
-  document.getElementById('finalInventoryView').classList.add('hidden');
+  document.getElementById('finalInventoryView').classList.add('hidden');var yv=document.getElementById('yearView');if(yv)yv.classList.add('hidden');
   document.getElementById('remainingView').classList.remove('hidden');
   document.getElementById('remainingDate').textContent='📅 '+fmtDate()+' — اختر قسم الدجاج المتبقي';
   activeRemainType=null;
@@ -517,7 +529,7 @@ function openChickenInventory(){document.getElementById('adminView').classList.a
   document.getElementById('monthlyView').classList.add('hidden');
   document.getElementById('remainingView').classList.add('hidden');
   document.querySelector('.stickybar').classList.add('hidden');
-  document.getElementById('finalInventoryView').classList.add('hidden');
+  document.getElementById('finalInventoryView').classList.add('hidden');var yv=document.getElementById('yearView');if(yv)yv.classList.add('hidden');
   document.getElementById('chickenInventoryView').classList.remove('hidden');
   document.getElementById('chickenInventoryTitle').textContent='📅 '+monthName()+' — كل الدجاج المسحوب من كل الأقسام من يوم 1 إلى يوم 31';
   const data=chickenInventoryData(),prefix=monthPrefix();let html='';
@@ -534,26 +546,89 @@ function openChickenInventory(){document.getElementById('adminView').classList.a
   window.scrollTo(0,0);
 }
 
-function finalInventoryData(rows){
-  const prefix=monthPrefix();
+function finalInventoryDataFor(prefix,rows){
   const totals={};FINAL_ITEMS.forEach(item=>totals[item]=0);
   (rows||loadLog()).forEach(r=>{
     const d=Number(String(r.date).slice(8,10));
     const name=(r.item==='الدجاج')?'دجاج العمال':r.item;
     if(String(r.date).startsWith(prefix)&&d>=1&&d<=31&&Object.prototype.hasOwnProperty.call(totals,name))totals[name]+=Number(r.qty||0);
   });
-  totals['دجاج العمال']+=workersMonthTotal();
+  totals['دجاج العمال']+=workersMonthTotalFor(prefix);
   const entries=FINAL_ITEMS.map(item=>[item,totals[item]]);
   const grand=entries.reduce((a,e)=>a+e[1],0);
   const kinds=entries.filter(e=>e[1]>0).length;
   return {entries,grand,kinds};
 }
-function finalInventoryReport(){
-  const data=finalInventoryData();
-  let L=['الجرد النهائي — مسحوبات المستودع',monthName()+' — من يوم 1 إلى يوم 31','إجمالي كل صنف مسحوب من كل الأقسام خلال الشهر:',''];
+function finalInventoryData(rows){return finalInventoryDataFor(monthPrefix(),rows);}
+const MONTH_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function monthLabel(prefix){const y=prefix.slice(0,4),m=Number(prefix.slice(5,7));return MONTH_AR[m-1]+' '+y;}
+const YEAR_ARCHIVE_KEY='abuAdamYearArchiveV1';
+function loadYearArchive(){try{return JSON.parse(localStorage.getItem(YEAR_ARCHIVE_KEY)||'{}');}catch(e){return{};}}
+function snapshotMonth(prefix){
+  try{
+    const key=prefix.slice(0,7),data=finalInventoryDataFor(prefix),arch=loadYearArchive();
+    if(data.grand>0||!arch[key]){arch[key]={entries:data.entries,grand:data.grand,kinds:data.kinds,savedAt:Date.now()};}
+    localStorage.setItem(YEAR_ARCHIVE_KEY,JSON.stringify(arch));
+    return arch;
+  }catch(e){return loadYearArchive();}
+}
+function snapshotAllMonths(){
+  const prefixes=new Set([monthPrefixSafe()]);
+  loadLog().forEach(r=>{if(/^\d{4}-\d{2}-/.test(String(r.date)))prefixes.add(String(r.date).slice(0,7)+'-');});
+  Object.keys(loadWorkers()).forEach(ds=>{if(/^\d{4}-\d{2}-/.test(ds))prefixes.add(ds.slice(0,7)+'-');});
+  prefixes.forEach(pfx=>snapshotMonth(pfx));
+}
+function monthInventoryData(prefix){
+  const live=finalInventoryDataFor(prefix),arch=loadYearArchive()[prefix.slice(0,7)];
+  if(arch&&arch.grand>live.grand)return {entries:arch.entries,grand:arch.grand,kinds:arch.kinds,archived:true};
+  return live;
+}
+function finalInventoryReportFor(prefix){
+  const data=monthInventoryData(prefix);
+  let L=['الجرد النهائي — مسحوبات المستودع',monthLabel(prefix)+' — من يوم 1 إلى يوم 31','إجمالي كل صنف مسحوب من كل الأقسام خلال الشهر:',''];
   data.entries.forEach(([item,qty])=>L.push('- '+item+': '+qty));
   L.push('','الإجمالي النهائي: '+data.grand+' وحدة','عدد الأصناف المسحوبة: '+data.kinds+' من '+FINAL_ITEMS.length+' صنف');
   return L.join('\n');
+}
+function finalInventoryReport(){return finalInventoryReportFor(monthPrefix());}
+let yearDetailPrefix=null;
+function openYearInventory(){
+  snapshotAllMonths();
+  document.getElementById('adminView').classList.add('hidden');
+  document.getElementById('mainView').classList.add('hidden');
+  document.getElementById('monthlyView').classList.add('hidden');
+  document.getElementById('remainingView').classList.add('hidden');
+  document.getElementById('chickenInventoryView').classList.add('hidden');
+  document.getElementById('finalInventoryView').classList.add('hidden');
+  document.querySelector('.stickybar').classList.add('hidden');
+  document.getElementById('yearView').classList.remove('hidden');
+  document.getElementById('yearDetail').innerHTML='';
+  const cur=monthPrefixSafe();let prevGrand=null,html='<div class="yeargrid">';
+  for(let m=1;m<=12;m++){
+    const prefix='2027-'+String(m).padStart(2,'0')+'-',data=monthInventoryData(prefix);
+    let diff='المقارنة بالشهر اللي قبله: —';
+    if(prevGrand!==null&&(data.grand>0||prevGrand>0)){const d=data.grand-prevGrand;diff='المقارنة بالشهر اللي قبله: '+(d>0?'▲ +'+d:d<0?'▼ '+d:'نفس الإجمالي')+' وحدة';}
+    html+='<button type="button" class="yearcard'+(prefix===cur?' current':'')+'" onclick="openYearMonth(\''+prefix+'\')"><b>'+MONTH_AR[m-1]+' 2027</b>'+(prefix===cur?' <span class="curtag">الشهر الحالي</span>':'')+'<br>الإجمالي: '+data.grand+' وحدة<br>الأصناف المسحوبة: '+data.kinds+' صنف<br><span class="diff">'+diff+'</span></button>';
+    prevGrand=data.grand;
+  }
+  html+='</div>';
+  document.getElementById('yearGrid').innerHTML=html;
+  window.scrollTo(0,0);
+}
+function openYearMonth(prefix){
+  snapshotMonth(prefix);yearDetailPrefix=prefix;
+  const data=monthInventoryData(prefix);
+  let html='<button type="button" class="backbtn" onclick="openYearInventory()">⬅ رجوع لجرد السنة</button><div class="summarycard"><h3>الجرد النهائي — '+monthLabel(prefix)+'</h3><ul>';
+  data.entries.forEach(([item,qty])=>{html+='<li>'+escHtml(item)+': '+qty+'</li>';});
+  html+='</ul><div class="monthtotal">الإجمالي النهائي: '+data.grand+' وحدة<br>عدد الأصناف المسحوبة: '+data.kinds+' من '+FINAL_ITEMS.length+' صنف</div></div>';
+  html+='<div class="finalactions"><a class="finalwa" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=966535244945&text='+encodeURIComponent(finalInventoryReportFor(prefix))+'">إرسال جرد '+monthLabel(prefix)+' واتساب</a><button type="button" class="finalcopy" onclick="copyYearMonth()">نسخ الجرد</button></div>';
+  document.getElementById('yearDetail').innerHTML=html;
+  document.getElementById('yearDetail').scrollIntoView({behavior:'smooth'});
+}
+async function copyYearMonth(){
+  if(!yearDetailPrefix)return;const text=finalInventoryReportFor(yearDetailPrefix);
+  try{await navigator.clipboard.writeText(text);alert('تم نسخ جرد '+monthLabel(yearDetailPrefix));}
+  catch(e){prompt('انسخ الجرد:',text);}
 }
 function openFinalInventory(){
   document.getElementById('adminView').classList.add('hidden');

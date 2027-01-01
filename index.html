@@ -122,6 +122,7 @@ body{padding-bottom:104px!important}
 .stickybar .wa{width:100%!important;height:72px!important;min-height:72px!important}
 @media(max-width:520px){.stickybar .wa{height:68px!important;min-height:68px!important}}
 @media(max-width:380px){.stickybar .wa{height:64px!important;min-height:64px!important}}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:200;background:#b6ff3c;color:#102000;font-weight:900;font-size:19px;padding:16px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;text-align:center;max-width:92vw}.version{text-align:center;color:#cfe8d8;font-size:13px;margin:26px 0 8px}.lastrec{background:rgba(182,255,60,.14);border:2px solid #b6ff3c;border-radius:16px;padding:14px;margin:12px auto;max-width:760px;font-size:17px;font-weight:800;text-align:center}
 </style></head><body><div class="wrap">
 <h1>مسحوبات المستودع</h1>
 <div class="datebox" id="dateDisplay"></div>
@@ -133,7 +134,7 @@ body{padding-bottom:104px!important}
 <div id="adminView" class="hidden">
 <button type="button" class="backbtn" onclick="closeAdmin()">⬅ رجوع لصفحة السحب</button>
 <h1>الإدارة</h1>
-<p class="hint">المسحوبات بتتسجل على نفس الجهاز ونفس المتصفح ونفس الرابط اللي اتبعت منه. لو فتحت الإدارة من موبايل تاني أو متصفح تاني أو رابط قديم، مش هتلاقيها هنا.</p><div class="adminmenu"><button type="button" class="admin-monthly" onclick="openMonthly()"><span>📅</span>قسم التقرير الشهري</button><button type="button" class="admin-inventory" onclick="openChickenInventory()"><span>🐔</span>جرد الدجاج</button><button type="button" class="admin-final" onclick="openFinalInventory()"><span>📋</span>الجرد النهائي</button></div>
+<div class="lastrec" id="lastRecord">آخر تسجيل: جارٍ التحقق…</div><p class="hint">المسحوبات بتتسجل على نفس الجهاز ونفس المتصفح ونفس الرابط اللي اتبعت منه. لو فتحت الإدارة من موبايل تاني أو متصفح تاني أو رابط قديم، مش هتلاقيها هنا.</p><div class="adminmenu"><button type="button" class="admin-monthly" onclick="openMonthly()"><span>📅</span>قسم التقرير الشهري</button><button type="button" class="admin-inventory" onclick="openChickenInventory()"><span>🐔</span>جرد الدجاج</button><button type="button" class="admin-final" onclick="openFinalInventory()"><span>📋</span>الجرد النهائي</button></div>
 </div>
 <div id="monthlyView" class="hidden">
 <button type="button" class="backbtn" onclick="showAdmin()">⬅ رجوع للإدارة</button>
@@ -165,6 +166,8 @@ body{padding-bottom:104px!important}
 <div class="finalactions"><a class="finalwa" id="finalWa" href="https://api.whatsapp.com/send?phone=966535244945" target="_blank" rel="noopener">إرسال الجرد النهائي واتساب لجوال المكتب</a><button type="button" class="finalcopy" onclick="copyFinalInventory()">نسخ الجرد النهائي</button></div>
 </div>
 </div>
+<div class="toast" id="toast"></div>
+<div class="version">آخر تحديث للصفحة: 1 يناير 2027 — نسخة التسجيل المؤكد</div>
 <div class="stickybar"><a class="wa" id="sendBtn" href="https://api.whatsapp.com/send?phone=966535244945" target="_blank" rel="noopener" aria-label="إرسال التقرير واتساب لجوال المكتب" title="إرسال عن طريق الواتساب لجوال المكتب">💬 إرسال واتساب</a></div>
 <script>
 const ITEMS=["أرز بالكيلو", "دجاج شواية", "دجاج فحم", "دجاج مضغوط", "دجاج مندي", "دجاج برياني", "دجاج مقلوبة", "دجاج بروست", "شاورما", "صدور", "بطاطس", "ملوخية", "خضار مشكل", "ماجي مكعبات اونو", "زيت ازازه", "حليب", "جبن شرائح", "جبن موزريلا", "جبن سائل", "لحم بلوك", "بيض فقيه", "مايونيز علبه", "مايونيز شفرات", "كاتشب جالون", "كاتشب شفرات", "ماجي ابيض", "تورتيلا", "بهارات برياني", "حمص شتورة - هااام", "فاصوليا حمرا", "طماطم مقشور", "ذره", "حمص حب", "معجون طماطم", "لبنه", "صلصله فلفليه حلو", "عسل", "جبن شيدر سائل", "زيتون اخضر", "زيتون اسود", "خردل", "صوص صويا معتدلة ازازة كبيرة", "مكرونة فوتشيني", "مكرونه ايطالي", "مكرونه قلم", "زيت تنك الشيف", "زيت زيتون صفيحة صغيرة", "سمنة شوكة ومعلقة", "طحينه", "زبيب مجفف", "مكرونة سباكيتي", "كريمة طبخ", "عصير ربيع", "صحن مقسم عربي", "بيتزا فلين صغير 20*20 سم", "برجر فلين كبير", "برجر فلين صغير", "زبدة", "ارز مصري", "خل", "جريش بالكيلو"];
@@ -280,6 +283,19 @@ function logWithdrawal(){
   const check=loadLog();
   return check.length===before+sel.length&&check.some(r=>r.batch===batch);
 }
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';}
+function lastRecordInfo(){
+  const log=loadLog();
+  if(!log.length)return 'آخر تسجيل: لا يوجد تسجيل على هذا الجهاز بعد';
+  const lastTs=Math.max(...log.map(r=>Number(r.ts||0)));
+  const batch=log.filter(r=>Number(r.ts||0)===lastTs||r.batch===log[log.length-1].batch);
+  const rows=batch.length?batch:[log[log.length-1]];
+  const secs=[...new Set(rows.map(r=>(SECTIONS[r.section]||{}).ar||'قسم'))].join('، ');
+  const units=rows.reduce((a,r)=>a+Number(r.qty||0),0);
+  const when=new Date(lastTs||Date.now()).toLocaleString('ar-EG');
+  return 'آخر تسجيل على هذا الجهاز: '+when+' — '+secs+' — '+rows.length+' صنف، '+units+' وحدة ('+rows.map(r=>r.item+' ×'+r.qty).join('، ')+')';
+}
+function refreshLastRecord(){const el=document.getElementById('lastRecord');if(el)el.textContent=lastRecordInfo();}
 function monthName(){return new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'});}
 
 const SECTION_HASHES=['25f0d9bd686d3b5c80d5ab7119f9a9dcedccb13195042e3b632278029a0343f6', 'cb13a682103baec1b1affdebf7d8cfd3dc06bd6dd7b31bc9dd57817b5d3998ce', '18553eb5a3abbde77e2ff4e9e127f574c74d2fee772149532666e20c09ac611f', 'e7042ac7d09c7bc41c8cfa5749e41858f6980643bc0db1a83cc793d3e24d3f77', 'fd5f56b40a79a385708428e7b32ab996a681080a166a2206e750eb4819186145', '41af939cc44af25df692f459f3e2591a4676cdb3ef73b4fd6fa6c60964dc2d50'];
@@ -324,6 +340,7 @@ function showAdmin(){
   document.getElementById('finalInventoryView').classList.add('hidden');
   document.querySelector('.stickybar').classList.add('hidden');
   document.getElementById('adminView').classList.remove('hidden');
+  refreshLastRecord();
   window.scrollTo(0,0);
 }
 function closeAdmin(){
@@ -531,11 +548,25 @@ async function copyFinalInventory(){
   catch(e){prompt('انسخ الجرد النهائي:',text);}
 }
 function closeChickenInventory(){document.getElementById('chickenInventoryView').classList.add('hidden');document.getElementById('mainView').classList.remove('hidden');document.querySelector('.stickybar').classList.remove('hidden');window.scrollTo(0,0);}
+let sending=false;
 document.getElementById('sendBtn').addEventListener('click',function(e){
-  if(!selected().length){e.preventDefault();alert('اختار صنف واحد على الأقل');return;}
-  if(!logWithdrawal()){e.preventDefault();alert('المسحوبات ما اتسجلتش على الجهاز ده، فما بعتش التقرير. افتح الصفحة من متصفح الجهاز نفسه (مش من جوه واتساب) وحاول تاني.');return;}
+  e.preventDefault();
+  if(sending)return;
+  if(!selected().length){alert('اختار صنف واحد على الأقل');return;}
+  const url='https://api.whatsapp.com/send?phone=966535244945&text='+encodeURIComponent(arabicReport());
+  if(!logWithdrawal()){alert('المسحوبات ما اتسجلتش على الجهاز ده، فما بعتش التقرير. افتح الصفحة من متصفح الجهاز نفسه (مش من جوه واتساب) وحاول تاني.');return;}
+  sending=true;
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  showToast('اتسجل السحب في تقرير اليوم ✓ — جارٍ فتح واتساب…');
   Object.keys(cart).forEach(k=>delete cart[k]);
-  setTimeout(render,1000);
+  setTimeout(()=>{render();sending=false;window.location.href=url;},900);
+});
+document.getElementById('remainingWa').addEventListener('click',function(e){
+  e.preventDefault();
+  const url=this.href;
+  try{const all=loadRemaining();if(!all[today()])all[today()]=remainingValues();storeRemaining(all);}catch(err){}
+  showToast('اتسجل الدجاج المتبقي في تقرير اليوم ✓ — جارٍ فتح واتساب…');
+  setTimeout(()=>{window.location.href=url;},900);
 });
 render();setInterval(render,60000);
 </script></body></html>
